@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import AdminHeader from '@/components/admin/AdminHeader';
 import Toast from '@/components/admin/Toast';
+import ImagePicker from '@/components/admin/ImagePicker';
 import { Restaurant } from '@/types';
 import { Store, Upload, Save } from 'lucide-react';
 
@@ -154,12 +155,7 @@ export default function AdminRestaurantPage() {
                     <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5 whitespace-nowrap">
                       <Upload className="w-3.5 h-3.5" />
                       {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0], 'logo')}
-                        className="hidden"
-                      />
+                      <ImagePicker onCropped={(file) => handleFileUpload(file, 'logo')} width={600} height={600} round disabled={uploadingLogo} />
                     </label>
                   </div>
                 </div>
@@ -180,7 +176,7 @@ export default function AdminRestaurantPage() {
                   <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5 whitespace-nowrap">
                     <Upload className="w-3.5 h-3.5" />
                     {uploadingHero ? 'Uploading...' : 'Upload'}
-                    <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0], 'heroImage')} className="hidden" />
+                    <ImagePicker onCropped={(file) => handleFileUpload(file, 'heroImage')} width={1600} height={900} disabled={uploadingHero} />
                   </label>
                 </div>
               </div>
@@ -197,7 +193,7 @@ export default function AdminRestaurantPage() {
                   <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5 whitespace-nowrap">
                     <Upload className="w-3.5 h-3.5" />
                     {uploadingMain ? 'Uploading...' : 'Upload'}
-                    <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0], 'restaurantImage')} className="hidden" />
+                    <ImagePicker onCropped={(file) => handleFileUpload(file, 'restaurantImage')} width={1200} height={960} disabled={uploadingMain} />
                   </label>
                 </div>
               </div>

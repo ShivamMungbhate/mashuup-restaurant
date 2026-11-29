@@ -4,19 +4,28 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
+  const seedAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+
+  if (!seedAdminEmail || !seedAdminPassword || seedAdminPassword.length < 12) {
+    throw new Error(
+      'SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (at least 12 characters) must be set in environment variables before seeding.'
+    );
+  }
+
   console.log('Seeding database for Mashuup Cafe...');
 
   // 1. Admin User
   await prisma.adminUser.deleteMany();
-  const passwordHash = await bcrypt.hash('Shivam30', 10);
+  const passwordHash = await bcrypt.hash(seedAdminPassword, 10);
   await prisma.adminUser.create({
     data: {
       name: 'Shivam Admin',
-      email: 'square4oot@gmail.com',
+      email: seedAdminEmail,
       passwordHash,
     },
   });
-  console.log('Admin user: square4oot@gmail.com');
+  console.log(`Admin user: ${seedAdminEmail}`);
 
   // 2. Restaurant Profile
   await prisma.restaurant.deleteMany();

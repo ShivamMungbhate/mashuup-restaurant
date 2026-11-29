@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { put } from '@vercel/blob';
+
+const EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+// Vercel Functions accept request bodies up to 4.5MB
+const MAX_SIZE = 4 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   const admin = await verifyAdminRequest(req);
@@ -9,46 +17,28 @@ export async function POST(req: NextRequest) {
 
   try {
     const formData = await req.formData();
-    const file = formData.get('file') as File | null;
+    const file = formData.get('file');
 
-    if (!file) {
+    if (!(file instanceof File)) {
       return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
     }
 
-    // Validate file type
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg', 'image/avif', 'image/gif'];
-    if (!validTypes.includes(file.type)) {
-      return NextResponse.json(
-        { error: 'Invalid file type. Please upload a JPEG, PNG, WEBP, or GIF image.' },
-        { status: 400 }
-      );
+    const ext = EXTENSIONS[file.type];
+    if (!ext) {
+      return NextResponse.json({ error: 'Please upload a JPG, PNG or WEBP image.' }, { status: 400 });
     }
 
-    // Validate file size (max 5MB)
-    const MAX_SIZE = 5 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      return NextResponse.json(
-        { error: 'File size exceeds maximum allowed limit of 5MB.' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Image must be 4MB or smaller.' }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const blob = await put(`uploads/photo.${ext}`, file, {
+      access: 'public',
+      addRandomSuffix: true,
+      contentType: file.type,
+    });
 
-    // Create unique filename
-    const ext = path.extname(file.name) || '.jpg';
-    const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}${ext}`;
-    
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    await mkdir(uploadDir, { recursive: true });
-
-    const filePath = path.join(uploadDir, filename);
-    await writeFile(filePath, buffer);
-
-    const imageUrl = `/uploads/${filename}`;
-
-    return NextResponse.json({ success: true, imageUrl, filename });
+    return NextResponse.json({ success: true, imageUrl: blob.url });
   } catch (error) {
     console.error('File upload error:', error);
     return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });

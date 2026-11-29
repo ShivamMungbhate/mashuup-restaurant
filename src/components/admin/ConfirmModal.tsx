@@ -10,6 +10,7 @@ interface ConfirmModalProps {
   confirmLabel?: string;
   cancelLabel?: string;
   isDanger?: boolean;
+  loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -21,6 +22,7 @@ export default function ConfirmModal({
   confirmLabel = 'Delete',
   cancelLabel = 'Cancel',
   isDanger = true,
+  loading = false,
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -63,13 +65,14 @@ export default function ConfirmModal({
           </button>
           <button
             onClick={onConfirm}
-            className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg ${
+            disabled={loading}
+            className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg disabled:opacity-50 ${
               isDanger
                 ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/30'
                 : 'gold-gradient-bg text-zinc-950 shadow-amber-500/20'
             }`}
           >
-            {confirmLabel}
+            {loading ? 'Deleting...' : confirmLabel}
           </button>
         </div>
       </div>

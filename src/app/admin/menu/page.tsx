@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import AdminHeader from '@/components/admin/AdminHeader';
 import Toast from '@/components/admin/Toast';
+import ImagePicker from '@/components/admin/ImagePicker';
 import ConfirmModal from '@/components/admin/ConfirmModal';
 import { MenuCategory, MenuItem } from '@/types';
 import {
@@ -104,9 +105,7 @@ export default function AdminMenuPage() {
     setIsModalOpen(true);
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleImageUpload = async (file: File) => {
 
     setUploadingImage(true);
     const body = new FormData();
@@ -515,12 +514,7 @@ export default function AdminMenuPage() {
                   <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
                     {uploadingImage ? 'Uploading...' : 'Upload'}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                    />
+                    <ImagePicker onCropped={handleImageUpload} width={1200} height={720} disabled={uploadingImage} />
                   </label>
                 </div>
               </div>
