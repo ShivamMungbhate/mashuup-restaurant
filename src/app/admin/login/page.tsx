@@ -64,16 +64,16 @@ function LoginForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-green-800 mb-1">
-            Admin Email Address
+            Email or Username
           </label>
           <div className="relative">
             <Mail className="w-4 h-4 text-green-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
-              type="email"
+              type="text"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your admin email"
+              placeholder="Enter your email or username"
               className="w-full bg-green-50 border border-green-200 rounded-xl pl-10 pr-4 py-3 text-xs text-green-900 placeholder-green-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 transition"
             />
           </div>

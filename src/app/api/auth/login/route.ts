@@ -7,16 +7,22 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { email, password } = body;
+    const identifier = email?.trim();
 
-    if (!email || !password) {
+    if (!identifier || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
+        { error: 'Email or username and password are required' },
         { status: 400 }
       );
     }
 
-    const admin = await prisma.adminUser.findUnique({
-      where: { email: email.toLowerCase().trim() },
+    const admin = await prisma.adminUser.findFirst({
+      where: {
+        OR: [
+          { email: identifier.toLowerCase() },
+          { name: { equals: identifier, mode: 'insensitive' } },
+        ],
+      },
     });
 
     if (!admin) {
