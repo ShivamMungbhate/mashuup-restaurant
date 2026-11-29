@@ -5,7 +5,7 @@ import Footer from '@/components/public/Footer';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function LocationPage() {
   const [restaurant, hours] = await Promise.all([

@@ -5,7 +5,7 @@ import Footer from '@/components/public/Footer';
 import { prisma } from '@/lib/prisma';
 import { Utensils, Leaf } from 'lucide-react';
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function MenuPage() {
   const [restaurant, categories, hours] = await Promise.all([

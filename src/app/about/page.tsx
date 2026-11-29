@@ -4,7 +4,7 @@ import AboutSection from '@/components/public/AboutSection';
 import Footer from '@/components/public/Footer';
 import { prisma } from '@/lib/prisma';
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata = {
   title: 'About Us | Mashuup Cafe – Street Eats & Sips, Chhindwara',

@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { ArrowRight, Image as ImageIcon } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0; // Ensure fresh data on every request
+export const revalidate = 60; // Ensure fresh data on every request
 
 export default async function HomePage() {
   const [restaurant, featuredItems, gallery, hours] = await Promise.all([
