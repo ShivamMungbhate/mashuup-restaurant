@@ -46,9 +46,4 @@ px prisma db seed
 5. Start dev server: 
 pm run dev
 
-## Restaurant Info
-- Name: Mashuup Cafe - Street Eats and Sips
-- Location: Near Pola Ground, Poonam Chamber, Chhindwara, Madhya Pradesh
-- Phone: +91 9009310300
-- Email: mashupfoodcart@gmail.com
-- Instagram: mashuupcafe_
+
