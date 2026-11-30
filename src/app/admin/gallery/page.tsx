@@ -17,6 +17,8 @@ export default function AdminGalleryPage() {
   const [editingItem, setEditingItem] = useState<GalleryImage | null>(null);
   const [formData, setFormData] = useState({ imageUrl: '', caption: '' });
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Confirmation & Toast
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -72,6 +74,17 @@ export default function AdminGalleryPage() {
     }
   };
 
+  const handleCloseModal = () => {
+    const isDirty = editingItem
+      ? formData.imageUrl !== editingItem.imageUrl || formData.caption !== (editingItem.caption || '')
+      : Boolean(formData.imageUrl.trim() || formData.caption.trim());
+
+    if (isDirty) {
+      if (!window.confirm('You have unsaved changes. Discard them?')) return;
+    }
+    setIsModalOpen(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.imageUrl.trim()) {
@@ -79,6 +92,7 @@ export default function AdminGalleryPage() {
       return;
     }
 
+    setSaving(true);
     try {
       const url = '/api/admin/gallery';
       const method = editingItem ? 'PUT' : 'POST';
@@ -101,12 +115,15 @@ export default function AdminGalleryPage() {
       fetchGallery();
     } catch (err: any) {
       setToast({ type: 'error', message: err.message || 'Save failed' });
+    } finally {
+      setSaving(false);
     }
   };
 
   const confirmDelete = async () => {
     if (!deletingId) return;
 
+    setDeleting(true);
     try {
       const res = await fetch(`/api/admin/gallery?id=${deletingId}`, { method: 'DELETE' });
       const data = await res.json();
@@ -117,6 +134,7 @@ export default function AdminGalleryPage() {
     } catch (err: any) {
       setToast({ type: 'error', message: err.message || 'Deletion failed' });
     } finally {
+      setDeleting(false);
       setDeletingId(null);
     }
   };
@@ -139,6 +157,7 @@ export default function AdminGalleryPage() {
 
       <ConfirmModal
         isOpen={Boolean(deletingId)}
+        loading={deleting}
         title="Remove Photo from Gallery?"
         message="Are you sure you want to remove this photo? It will immediately disappear from the public website gallery."
         onConfirm={confirmDelete}
@@ -198,15 +217,17 @@ export default function AdminGalleryPage() {
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => openEditModal(img)}
-                      className="p-2 rounded-xl text-blue-500 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition"
+                      className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl text-blue-600 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition flex items-center justify-center"
                       title="Edit Caption"
+                      aria-label="Edit caption"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setDeletingId(img.id)}
-                      className="p-2 rounded-xl text-red-400 hover:bg-red-50 border border-transparent hover:border-red-200 transition"
+                      className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl text-red-500 hover:bg-red-50 border border-transparent hover:border-red-200 transition flex items-center justify-center"
                       title="Remove Photo"
+                      aria-label="Remove photo"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -218,13 +239,14 @@ export default function AdminGalleryPage() {
         )}
       </div>
 
-      {/* Add / Edit Modal */}
+            {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white max-w-md w-full p-7 rounded-3xl border border-gray-200 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white max-w-md w-full p-5 sm:p-7 rounded-3xl border border-gray-200 shadow-2xl relative my-auto max-h-[92vh] overflow-y-auto">
             <button
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-gray-400 hover:text-gray-700 transition"
+              onClick={handleCloseModal}
+              aria-label="Close dialog"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </button>
@@ -243,18 +265,18 @@ export default function AdminGalleryPage() {
                     <img src={formData.imageUrl} alt="Preview" className="w-full h-full object-cover" />
                   </div>
                 )}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   <input
                     type="text"
                     required
                     value={formData.imageUrl}
                     onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
                     placeholder="https://... or upload"
-                    className={inputClass}
+                    className={inputClass + ' min-h-[44px]'}
                   />
-                  <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5 whitespace-nowrap">
+                  <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center justify-center gap-1.5 whitespace-nowrap min-h-[44px]">
                     <Upload className="w-3.5 h-3.5" />
-                    {uploading ? 'Uploading...' : 'Upload'}
+                    <span>{uploading ? 'Uploading...' : 'Upload'}</span>
                     <ImagePicker onCropped={handleImageUpload} width={1200} height={900} disabled={uploading} />
                   </label>
                 </div>
@@ -275,16 +297,17 @@ export default function AdminGalleryPage() {
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
+                  onClick={handleCloseModal}
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl text-sm font-bold bg-green-600 hover:bg-green-700 text-white shadow transition"
+                  disabled={saving}
+                  className="px-6 py-2.5 rounded-xl text-sm font-bold bg-green-600 hover:bg-green-700 text-white shadow transition min-h-[44px] disabled:opacity-50"
                 >
-                  {editingItem ? 'Save Changes' : 'Add to Gallery'}
+                  {saving ? 'Saving...' : editingItem ? 'Save Changes' : 'Add to Gallery'}
                 </button>
               </div>
             </form>

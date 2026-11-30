@@ -144,7 +144,7 @@ export default function AdminRestaurantPage() {
                       className="w-16 h-16 rounded-full object-cover border-2 border-green-200 shrink-0 shadow-sm"
                     />
                   )}
-                  <div className="flex-1 flex items-center gap-3">
+                  <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <input
                       type="text"
                       value={formData.logo || ''}
@@ -171,7 +171,7 @@ export default function AdminRestaurantPage() {
                     <img src={formData.heroImage} alt="Hero" className="w-full h-full object-cover" />
                   </div>
                 )}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <input type="text" value={formData.heroImage || ''} onChange={(e) => setFormData({ ...formData, heroImage: e.target.value })} placeholder="https://..." className={inputClass} />
                   <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5 whitespace-nowrap">
                     <Upload className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export default function AdminRestaurantPage() {
                     <img src={formData.restaurantImage} alt="Restaurant" className="w-full h-full object-cover" />
                   </div>
                 )}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <input type="text" value={formData.restaurantImage || ''} onChange={(e) => setFormData({ ...formData, restaurantImage: e.target.value })} placeholder="https://..." className={inputClass} />
                   <label className="px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm font-semibold cursor-pointer hover:bg-green-100 transition shrink-0 flex items-center gap-1.5 whitespace-nowrap">
                     <Upload className="w-3.5 h-3.5" />

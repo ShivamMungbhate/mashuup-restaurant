@@ -67,10 +67,10 @@ export default function MenuGrid({ categories, initialCategory }: MenuGridProps)
         </div>
 
         {/* Category Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 border-t border-green-100 pt-4">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 border-t border-green-100 pt-4 scrollbar-thin">
           <button
             onClick={() => setSelectedCategory('all')}
-            className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+            className={`px-5 py-2.5 min-h-[44px] rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-green-600 ${
               selectedCategory === 'all'
                 ? 'bg-green-800 text-white shadow-md shadow-green-800/20 scale-105'
                 : 'bg-green-50 text-green-700 hover:bg-green-100 border border-green-200'
@@ -83,7 +83,7 @@ export default function MenuGrid({ categories, initialCategory }: MenuGridProps)
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
+              className={`px-5 py-2.5 min-h-[44px] rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all focus:outline-none focus:ring-2 focus:ring-green-600 ${
                 selectedCategory === cat.id
                   ? 'bg-green-800 text-white shadow-md shadow-green-800/20 scale-105'
                   : 'bg-green-50 text-green-700 hover:bg-green-100 border border-green-200'
@@ -125,6 +125,8 @@ export default function MenuGrid({ categories, initialCategory }: MenuGridProps)
                   <img
                     src={item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'}
                     alt={item.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-green-900/30 via-transparent to-transparent opacity-80" />

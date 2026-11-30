@@ -10,6 +10,8 @@ import { Plus, Edit2, Trash2, Layers, X } from 'lucide-react';
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<(MenuCategory & { _count?: { items: number } })[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<MenuCategory | null>(null);
   const [formData, setFormData] = useState({ name: '', description: '' });
@@ -43,12 +45,24 @@ export default function AdminCategoriesPage() {
     setIsModalOpen(true);
   };
 
+  const handleCloseModal = () => {
+    const isDirty = editingCategory
+      ? formData.name !== editingCategory.name || formData.description !== (editingCategory.description || '')
+      : Boolean(formData.name.trim() || formData.description.trim());
+
+    if (isDirty) {
+      if (!window.confirm('You have unsaved changes. Discard them?')) return;
+    }
+    setIsModalOpen(false);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       setToast({ type: 'error', message: 'Category name is required' });
       return;
     }
+    setSaving(true);
     try {
       const method = editingCategory ? 'PUT' : 'POST';
       const payload = editingCategory ? { ...formData, id: editingCategory.id } : formData;
@@ -64,11 +78,14 @@ export default function AdminCategoriesPage() {
       fetchCategories();
     } catch (err: any) {
       setToast({ type: 'error', message: err.message || 'Operation failed' });
+    } finally {
+      setSaving(false);
     }
   };
 
   const confirmDelete = async () => {
     if (!deletingId) return;
+    setDeleting(true);
     try {
       const res = await fetch(`/api/admin/categories?id=${deletingId}`, { method: 'DELETE' });
       const data = await res.json();
@@ -78,6 +95,7 @@ export default function AdminCategoriesPage() {
     } catch (err: any) {
       setToast({ type: 'error', message: err.message || 'Deletion failed' });
     } finally {
+      setDeleting(false);
       setDeletingId(null);
     }
   };
@@ -91,6 +109,7 @@ export default function AdminCategoriesPage() {
       {toast && <Toast type={toast.type} message={toast.message} onClose={() => setToast(null)} />}
       <ConfirmModal
         isOpen={Boolean(deletingId)}
+        loading={deleting}
         title="Delete Category?"
         message="Are you sure? Categories with active menu items cannot be deleted until items are removed."
         onConfirm={confirmDelete}
@@ -142,15 +161,17 @@ export default function AdminCategoriesPage() {
                 <div className="flex items-center gap-1 shrink-0 ml-3">
                   <button
                     onClick={() => openEditModal(cat)}
-                    className="p-2 rounded-xl text-blue-500 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition"
-                    title="Edit"
+                    className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl text-blue-600 hover:bg-blue-50 border border-transparent hover:border-blue-200 transition flex items-center justify-center"
+                    title="Edit Category"
+                    aria-label={`Edit ${cat.name}`}
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setDeletingId(cat.id)}
-                    className="p-2 rounded-xl text-red-400 hover:bg-red-50 border border-transparent hover:border-red-200 transition"
-                    title="Delete"
+                    className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl text-red-500 hover:bg-red-50 border border-transparent hover:border-red-200 transition flex items-center justify-center"
+                    title="Delete Category"
+                    aria-label={`Delete ${cat.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -163,11 +184,12 @@ export default function AdminCategoriesPage() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white max-w-md w-full p-7 rounded-3xl border border-gray-200 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white max-w-md w-full p-5 sm:p-7 rounded-3xl border border-gray-200 shadow-2xl relative my-auto max-h-[92vh] overflow-y-auto">
             <button
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 text-gray-400 hover:text-gray-700 transition"
+              onClick={handleCloseModal}
+              aria-label="Close dialog"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               <X className="w-5 h-5" />
             </button>
@@ -188,7 +210,7 @@ export default function AdminCategoriesPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Pizza, Momos, Cold Coffee"
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 min-h-[44px]"
                 />
               </div>
 
@@ -208,16 +230,17 @@ export default function AdminCategoriesPage() {
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition"
+                  onClick={handleCloseModal}
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition min-h-[44px]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl text-sm font-bold bg-green-600 hover:bg-green-700 text-white shadow transition"
+                  disabled={saving}
+                  className="px-6 py-2.5 rounded-xl text-sm font-bold bg-green-600 hover:bg-green-700 text-white shadow transition min-h-[44px] disabled:opacity-50"
                 >
-                  {editingCategory ? 'Save Changes' : 'Create Category'}
+                  {saving ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
                 </button>
               </div>
             </form>

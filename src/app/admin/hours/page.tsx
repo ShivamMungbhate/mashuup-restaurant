@@ -116,7 +116,7 @@ export default function AdminHoursPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleClosed(h.id)}
-                      className={`px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 shrink-0 border ${
+                      className={`px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 shrink-0 border ${
                         h.isClosed
                           ? 'bg-green-600 text-white border-green-700 hover:bg-green-700'
                           : 'bg-red-100 text-red-700 border-red-200 hover:bg-red-200'

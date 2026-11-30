@@ -13,6 +13,11 @@ type Props = {
 
 const MAX_ZOOM = 4;
 
+type ActivePointer = {
+  x: number;
+  y: number;
+};
+
 export default function ImagePicker({ onCropped, width, height, round, disabled }: Props) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -20,7 +25,14 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const lastPoint = useRef<{ x: number; y: number } | null>(null);
+
+  // References for gesture tracking
+  const activePointers = useRef<Map<number, ActivePointer>>(new Map());
+  const pinchStartDistance = useRef<number | null>(null);
+  const pinchStartZoom = useRef<number>(1);
+  const pinchStartCenter = useRef<{ x: number; y: number } | null>(null);
+  const pinchStartOffset = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const singlePointerLast = useRef<{ x: number; y: number } | null>(null);
 
   // Zoom 1 fills the shape. minZoom shows the whole photo.
   const coverScale = image
@@ -43,6 +55,34 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
     },
     [image, coverScale, width, height]
   );
+
+  // Clear gesture tracking helper
+  const resetGestures = useCallback(() => {
+    activePointers.current.clear();
+    pinchStartDistance.current = null;
+    pinchStartCenter.current = null;
+    singlePointerLast.current = null;
+  }, []);
+
+  // Lock body scroll while modal is active & handle Escape key
+  useEffect(() => {
+    if (!image) return;
+    const orig = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setImage(null);
+        resetGestures();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = orig;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [image, resetGestures]);
 
   // The preview canvas is also the image that gets saved
   useEffect(() => {
@@ -78,6 +118,7 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
       setOffset({ x: 0, y: 0 });
       setError('');
       setBusy(false);
+      resetGestures();
       setImage(img);
     };
     img.onerror = () => {
@@ -87,17 +128,106 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
     img.src = url;
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!lastPoint.current) return;
-    // Converts screen movement into saved-image pixels
-    const ratio = width / e.currentTarget.clientWidth;
-    const dx = (e.clientX - lastPoint.current.x) * ratio;
-    const dy = (e.clientY - lastPoint.current.y) * ratio;
-    lastPoint.current = { x: e.clientX, y: e.clientY };
-    setOffset((o) => clamp(o.x + dx, o.y + dy, zoom));
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const pointers = Array.from(activePointers.current.values());
+    if (pointers.length === 1) {
+      singlePointerLast.current = { x: pointers[0].x, y: pointers[0].y };
+      pinchStartDistance.current = null;
+    } else if (pointers.length >= 2) {
+      const p1 = pointers[0];
+      const p2 = pointers[1];
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      pinchStartDistance.current = dist > 0 ? dist : 1;
+      pinchStartZoom.current = zoom;
+      pinchStartCenter.current = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      pinchStartOffset.current = { ...offset };
+      singlePointerLast.current = null;
+    }
   };
 
-  const handleZoom = (value: number) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!activePointers.current.has(e.pointerId)) return;
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    const pointers = Array.from(activePointers.current.values());
+
+    // Single finger or mouse drag
+    if (pointers.length === 1) {
+      if (!singlePointerLast.current) {
+        singlePointerLast.current = { x: pointers[0].x, y: pointers[0].y };
+        return;
+      }
+      const ratio = width / e.currentTarget.clientWidth;
+      const dx = (pointers[0].x - singlePointerLast.current.x) * ratio;
+      const dy = (pointers[0].y - singlePointerLast.current.y) * ratio;
+      singlePointerLast.current = { x: pointers[0].x, y: pointers[0].y };
+      setOffset((o) => clamp(o.x + dx, o.y + dy, zoom));
+    }
+    // Two finger pinch zoom + pan
+    else if (pointers.length >= 2 && pinchStartDistance.current) {
+      const p1 = pointers[0];
+      const p2 = pointers[1];
+      const currentDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const scaleFactor = currentDist / pinchStartDistance.current;
+      const rawNewZoom = pinchStartZoom.current * scaleFactor;
+      const newZoom = Math.min(MAX_ZOOM, Math.max(minZoom, rawNewZoom));
+
+      // Calculate pan relative to gesture midpoint
+      const currentCenter = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+      const startCenter = pinchStartCenter.current || currentCenter;
+      const ratio = width / e.currentTarget.clientWidth;
+      const centerDx = (currentCenter.x - startCenter.x) * ratio;
+      const centerDy = (currentCenter.y - startCenter.y) * ratio;
+
+      setZoom(newZoom);
+      setOffset(
+        clamp(
+          pinchStartOffset.current.x + centerDx,
+          pinchStartOffset.current.y + centerDy,
+          newZoom
+        )
+      );
+    }
+  };
+
+  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore if capture was already released
+    }
+
+    activePointers.current.delete(e.pointerId);
+    const pointers = Array.from(activePointers.current.values());
+
+    // Transition smoothly from 2 fingers to 1 finger without jumping
+    if (pointers.length === 1) {
+      singlePointerLast.current = { x: pointers[0].x, y: pointers[0].y };
+      pinchStartDistance.current = null;
+      pinchStartCenter.current = null;
+    } else if (pointers.length === 0) {
+      resetGestures();
+    }
+  };
+
+  // Mouse wheel / trackpad pinch over the canvas without scrolling the page
+  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Sensitive delta factor for smooth zooming
+    const zoomDelta = -e.deltaY * 0.002;
+    const newZoom = Math.min(MAX_ZOOM, Math.max(minZoom, zoom + zoomDelta));
+    setZoom(newZoom);
+    setOffset((o) => clamp(o.x, o.y, newZoom));
+  };
+
+  const handleZoomSlider = (value: number) => {
     setZoom(value);
     setOffset((o) => clamp(o.x, o.y, value));
   };
@@ -117,10 +247,16 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
         const name = round ? 'photo.png' : 'photo.jpg';
         onCropped(new File([blob], name, { type }));
         setImage(null);
+        resetGestures();
       },
       type,
       0.85
     );
+  };
+
+  const handleClose = () => {
+    setImage(null);
+    resetGestures();
   };
 
   return (
@@ -139,62 +275,82 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
             role="dialog"
             aria-modal="true"
             aria-label="Adjust photo"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-xs overflow-y-auto"
           >
-            <div className="w-full max-w-md max-h-full overflow-y-auto rounded-3xl bg-white p-5 space-y-4">
-              <h3 className="text-base font-bold text-green-900">Adjust photo</h3>
-              <p className="text-xs text-gray-500">Drag to move. Use the slider to zoom.</p>
+            <div className="w-full max-w-md my-auto max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-4 sm:p-6 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base sm:text-lg font-bold text-green-900">Adjust photo</h3>
+                <span className="text-[11px] font-semibold text-green-700 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
+                  {Math.round(zoom * 100)}%
+                </span>
+              </div>
+              <p className="text-xs text-gray-500">
+                Pinch or use slider to zoom. Drag or swipe to position.
+              </p>
 
+              {/* Photo Canvas Container */}
               <div
-                className={`mx-auto overflow-hidden bg-gray-100 ring-2 ring-green-600 ${round ? 'rounded-full max-w-[280px]' : 'rounded-2xl'}`}
+                className={`mx-auto overflow-hidden bg-gray-100 ring-2 ring-green-600 ${
+                  round ? 'rounded-full max-w-[260px] aspect-square' : 'rounded-2xl max-w-full'
+                }`}
               >
                 <canvas
                   ref={canvasRef}
                   width={width}
                   height={height}
-                  className="block w-full h-auto cursor-move select-none"
+                  className="block w-full h-auto cursor-move select-none touch-none"
                   style={{ touchAction: 'none' }}
-                  onPointerDown={(e) => {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    lastPoint.current = { x: e.clientX, y: e.clientY };
-                  }}
+                  onPointerDown={handlePointerDown}
                   onPointerMove={handlePointerMove}
-                  onPointerUp={() => (lastPoint.current = null)}
-                  onPointerCancel={() => (lastPoint.current = null)}
+                  onPointerUp={handlePointerUpOrCancel}
+                  onPointerCancel={handlePointerUpOrCancel}
+                  onLostPointerCapture={handlePointerUpOrCancel}
+                  onWheel={handleWheel}
                 />
               </div>
 
+              {/* Zoom Slider */}
               <label className="block text-xs font-semibold text-gray-700">
-                Zoom
+                <div className="flex justify-between items-center mb-1">
+                  <span>Zoom</span>
+                  <span className="text-[11px] text-gray-400">
+                    {minZoom.toFixed(1)}x - {MAX_ZOOM}x
+                  </span>
+                </div>
                 <input
                   type="range"
                   min={minZoom}
                   max={MAX_ZOOM}
                   step="any"
                   value={zoom}
-                  onChange={(e) => handleZoom(Number(e.target.value))}
-                  className="mt-2 w-full accent-green-600"
+                  onChange={(e) => handleZoomSlider(Number(e.target.value))}
+                  className="mt-1 w-full accent-green-600 h-2 bg-gray-200 rounded-lg cursor-pointer"
                 />
               </label>
 
-              {error && <p className="text-xs text-red-600">{error}</p>}
+              {error && (
+                <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600">
+                  {error}
+                </div>
+              )}
 
-              <div className="flex justify-between gap-2">
+              {/* Action Buttons: ensuring minimum 44px tap targets */}
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => {
                     setZoom(1);
                     setOffset({ x: 0, y: 0 });
                   }}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-green-700"
+                  className="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-green-700 hover:bg-green-50 min-h-[44px] transition focus:outline-none focus:ring-2 focus:ring-green-600"
                 >
                   Reset
                 </button>
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setImage(null)}
-                    className="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-600 bg-gray-100"
+                    onClick={handleClose}
+                    className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 min-h-[44px] transition focus:outline-none focus:ring-2 focus:ring-gray-400"
                   >
                     Cancel
                   </button>
@@ -202,9 +358,9 @@ export default function ImagePicker({ onCropped, width, height, round, disabled 
                     type="button"
                     onClick={handleConfirm}
                     disabled={busy}
-                    className="px-5 py-2.5 rounded-xl text-sm font-bold bg-green-600 text-white disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-green-600 hover:bg-green-700 text-white min-h-[44px] shadow-sm transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-green-600"
                   >
-                    Use photo
+                    {busy ? 'Preparing...' : 'Use photo'}
                   </button>
                 </div>
               </div>

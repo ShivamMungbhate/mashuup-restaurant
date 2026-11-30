@@ -48,6 +48,8 @@ export default function GalleryGrid({ images }: GalleryGridProps) {
             <img
               src={img.imageUrl}
               alt={img.caption || 'Mashuup restaurant photo'}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
             />
 

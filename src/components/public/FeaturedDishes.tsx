@@ -51,6 +51,8 @@ export default function FeaturedDishes({ items }: FeaturedDishesProps) {
                       'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'
                     }
                     alt={item.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-green-900/30 via-transparent to-transparent opacity-80" />
