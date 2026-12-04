@@ -2,9 +2,13 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.mashuupcafe.in'),
   title: 'Mashuup | 100% Pure Veg Restaurant – Chhindwara',
   description:
     'Welcome to Mashuup – a 100% Pure Veg restaurant in Chhindwara serving fresh grilled pizzas, burgers, sandwiches, thick shakes, beverages, and crispy snacks.',
+  alternates: {
+    canonical: '/',
+  },
   keywords: [
     'Mashuup',
     'Pure Veg Restaurant',
@@ -20,6 +24,8 @@ export const metadata: Metadata = {
     title: 'Mashuup | 100% Pure Veg Restaurant – Chhindwara',
     description:
       'Fresh grilled pizzas, burgers, sandwiches, thick shakes and more. 100% Pure Veg. Open daily 11 AM – 11 PM.',
+    url: 'https://www.mashuupcafe.in',
+    siteName: 'Mashuup Cafe',
     type: 'website',
     images: [
       {
