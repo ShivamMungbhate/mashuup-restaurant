@@ -6,6 +6,7 @@ import AboutSection from '@/components/public/AboutSection';
 import GalleryGrid from '@/components/public/GalleryGrid';
 import ContactSection from '@/components/public/ContactSection';
 import Footer from '@/components/public/Footer';
+import RestaurantJsonLd from '@/components/public/RestaurantJsonLd';
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
 import { ArrowRight, Image as ImageIcon } from 'lucide-react';
@@ -31,6 +32,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen bg-[#0f140e] text-[#f4e6c9]">
+      <RestaurantJsonLd restaurant={restaurant} hours={hours} />
       <Header restaurant={restaurant} />
       <Hero restaurant={restaurant} hours={hours} />
 

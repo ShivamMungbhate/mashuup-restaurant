@@ -4,24 +4,16 @@ import Header from '@/components/public/Header';
 import AboutSection from '@/components/public/AboutSection';
 import Footer from '@/components/public/Footer';
 import { prisma } from '@/lib/prisma';
+import { createPageMetadata } from '@/lib/seo';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'About Us | Mashuup Cafe – Street Eats & Sips, Chhindwara',
   description:
     'Learn about Mashuup Cafe — a 100% Pure Veg street food cafe in Chhindwara serving freshly crafted pizzas, momos, cold coffees, burgers, and Indo-Chinese favourites.',
-  alternates: {
-    canonical: '/about',
-  },
-  openGraph: {
-    title: 'About Us | Mashuup Cafe – Street Eats & Sips, Chhindwara',
-    description:
-      'Learn about Mashuup Cafe — a 100% Pure Veg street food cafe in Chhindwara serving freshly crafted pizzas, momos, cold coffees, burgers, and Indo-Chinese favourites.',
-    url: '/about',
-    type: 'website',
-  },
-};
+  path: '/about',
+});
 
 export default async function AboutPage() {
   const [restaurant, hours] = await Promise.all([

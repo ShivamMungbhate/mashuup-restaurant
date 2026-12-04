@@ -4,25 +4,19 @@ import Header from '@/components/public/Header';
 import GalleryGrid from '@/components/public/GalleryGrid';
 import Footer from '@/components/public/Footer';
 import { prisma } from '@/lib/prisma';
+import { createPageMetadata } from '@/lib/seo';
 import { Image as ImageIcon, Leaf } from 'lucide-react';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Gallery | Mashuup Cafe – Chhindwara',
   description:
     'A visual tour of Mashuup Cafe, our freshly prepared 100% Pure Veg food, and memorable dining moments in Chhindwara.',
-  alternates: {
-    canonical: '/gallery',
-  },
-  openGraph: {
-    title: 'Gallery | Mashuup Cafe – Chhindwara',
-    description:
-      'Browse photos of Mashuup Cafe dishes, drinks, and cafe ambience in Chhindwara.',
-    url: '/gallery',
-    type: 'website',
-  },
-};
+  path: '/gallery',
+  ogDescription:
+    'Browse photos of Mashuup Cafe dishes, drinks, and cafe ambience in Chhindwara.',
+});
 
 export default async function GalleryPage() {
   const [restaurant, gallery, hours] = await Promise.all([

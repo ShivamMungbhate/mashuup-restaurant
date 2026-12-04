@@ -9,9 +9,15 @@ import WhatsAppIcon from '@/components/public/WhatsAppIcon';
 interface ContactSectionProps {
   restaurant: Restaurant | null;
   hours: OpeningHour[];
+  headingLevel?: 'h1' | 'h2';
 }
 
-export default function ContactSection({ restaurant, hours }: ContactSectionProps) {
+export default function ContactSection({
+  restaurant,
+  hours,
+  headingLevel = 'h2',
+}: ContactSectionProps) {
+  const HeadingTag = headingLevel;
   const address =
     restaurant?.address || 'Near Pola Ground, Poonam Chamber, Chhindwara, Madhya Pradesh';
   const phone = restaurant?.phone || '9009310300';
@@ -33,9 +39,9 @@ export default function ContactSection({ restaurant, hours }: ContactSectionProp
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-100 border border-green-200 text-green-700 text-xs font-bold uppercase tracking-widest mb-3">
             Contact &amp; Location
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black text-green-900 tracking-tight">
+          <HeadingTag className="text-3xl sm:text-5xl font-black text-green-900 tracking-tight">
             Visit <span className="green-gradient-text">Mashuup</span>
-          </h2>
+          </HeadingTag>
           <p className="mt-4 text-sm sm:text-base text-gray-600 font-light">
             We welcome you for delicious Pure Veg food, drinks, and great moments. Tap below to navigate directly or chat on WhatsApp!
           </p>

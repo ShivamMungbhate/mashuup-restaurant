@@ -33,7 +33,8 @@ export default function Hero({ restaurant, hours }: HeroProps) {
       <div className="absolute inset-0 z-0">
         <img
           src={heroImg}
-          alt={name}
+          alt=""
+          aria-hidden="true"
           className="w-full h-full object-cover scale-105 filter brightness-20 opacity-20"
         />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(13,74,31,0.92) 0%, rgba(20,90,40,0.88) 50%, rgba(26,122,53,0.85) 100%)' }} />
@@ -47,7 +48,7 @@ export default function Hero({ restaurant, hours }: HeroProps) {
         {/* Logo */}
         <div className="mb-6 flex justify-center">
           <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 p-1 shadow-2xl hover:scale-105 transition-transform duration-500" style={{ borderColor: 'rgba(255,255,255,0.4)', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(8px)' }}>
-            <img src={logoUrl} alt={name} className="w-full h-full object-cover rounded-full bg-white" />
+            <img src={logoUrl} alt={`${name} logo`} className="w-full h-full object-cover rounded-full bg-white" />
           </div>
         </div>
 

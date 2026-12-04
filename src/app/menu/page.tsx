@@ -4,25 +4,19 @@ import Header from '@/components/public/Header';
 import MenuGrid from '@/components/public/MenuGrid';
 import Footer from '@/components/public/Footer';
 import { prisma } from '@/lib/prisma';
+import { createPageMetadata } from '@/lib/seo';
 import { Utensils, Leaf } from 'lucide-react';
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Menu | Mashuup Cafe – 100% Pure Veg Restaurant, Chhindwara',
   description:
     'Explore the Mashuup Cafe menu — 100% Pure Veg pizzas, pasta, momos, burgers, sandwiches, wraps, Indo-Chinese, hot brews, and cold beverages in Chhindwara.',
-  alternates: {
-    canonical: '/menu',
-  },
-  openGraph: {
-    title: 'Menu | Mashuup Cafe – 100% Pure Veg Restaurant, Chhindwara',
-    description:
-      'Explore our 100% Pure Veg menu featuring pizzas, pasta, momos, burgers, sandwiches, Indo-Chinese dishes, and refreshing beverages.',
-    url: '/menu',
-    type: 'website',
-  },
-};
+  path: '/menu',
+  ogDescription:
+    'Explore our 100% Pure Veg menu featuring pizzas, pasta, momos, burgers, sandwiches, Indo-Chinese dishes, and refreshing beverages.',
+});
 
 export default async function MenuPage() {
   const [restaurant, categories, hours] = await Promise.all([
