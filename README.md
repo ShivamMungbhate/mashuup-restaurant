@@ -27,7 +27,8 @@ https://mashuup-restaurant.vercel.app/admin
 
 ## Environment Variables
 Set these in .env (for local development) and in Vercel Settings -> Environment Variables:
-- DATABASE_URL: PostgreSQL connection string
+- DATABASE_URL: Neon PostgreSQL pooled connection string (contains `-pooler` for app queries)
+- DIRECT_URL: Neon PostgreSQL direct connection string (without `-pooler` for Prisma migrations)
 - JWT_SECRET: Session token secret key (at least 32 characters)
 - BLOB_READ_WRITE_TOKEN: Vercel Blob token for image uploads
 - SEED_ADMIN_EMAIL: Initial admin email used by prisma/seed.ts
