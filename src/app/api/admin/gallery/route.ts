@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { verifyAdminRequest } from '@/lib/auth';
 
@@ -37,6 +38,9 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    revalidatePath('/');
+    revalidatePath('/gallery');
+
     return NextResponse.json({ success: true, item });
   } catch (error) {
     console.error('Error adding gallery image:', error);
@@ -63,6 +67,9 @@ export async function PUT(req: NextRequest) {
       },
     });
 
+    revalidatePath('/');
+    revalidatePath('/gallery');
+
     return NextResponse.json({ success: true, item: updated });
   } catch (error) {
     console.error('Error updating gallery image:', error);
@@ -81,6 +88,9 @@ export async function DELETE(req: NextRequest) {
     if (!id) return NextResponse.json({ error: 'ID is required' }, { status: 400 });
 
     await prisma.galleryImage.delete({ where: { id } });
+
+    revalidatePath('/');
+    revalidatePath('/gallery');
 
     return NextResponse.json({ success: true, message: 'Gallery image removed' });
   } catch (error) {

@@ -97,7 +97,7 @@ export default function Hero({ restaurant, hours }: HeroProps) {
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/30 text-[#fbf8f1] text-sm font-semibold tracking-wide hover:-translate-y-0.5 transition-all"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#86efac]" />
-                <span>Order on WhatsApp</span>
+                <span>Contact on WhatsApp</span>
               </a>
             </div>
 
