@@ -75,3 +75,108 @@ body {
 .green-gradient-hero {
   background: linear-gradient(135deg, #0b351e 0%, #124d2c 55%, #196239 100%);
 }
+
+/* Isolated Creative Intro Splash Animations */
+@keyframes mashuup-logo-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mashuup-ring-draw {
+  0% {
+    stroke-dashoffset: 440;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes mashuup-text-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mashuup-text-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mashuup-gold-shimmer {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  60% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+}
+
+.mashuup-intro-logo {
+  animation: mashuup-logo-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mashuup-intro-ring {
+  stroke-dasharray: 440;
+  stroke-dashoffset: 440;
+  animation: mashuup-ring-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.mashuup-intro-eyebrow {
+  opacity: 0;
+  animation: mashuup-text-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.mashuup-intro-title {
+  opacity: 0;
+  animation: mashuup-text-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.mashuup-intro-gold-line {
+  opacity: 0;
+  transform-origin: center;
+  animation: mashuup-gold-shimmer 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.mashuup-intro-tagline {
+  opacity: 0;
+  animation: mashuup-text-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mashuup-intro-logo,
+  .mashuup-intro-ring,
+  .mashuup-intro-eyebrow,
+  .mashuup-intro-title,
+  .mashuup-intro-gold-line,
+  .mashuup-intro-tagline {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}

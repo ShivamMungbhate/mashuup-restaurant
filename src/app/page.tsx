@@ -10,6 +10,7 @@ import {
 import ContactSection from '@/components/public/ContactSection';
 import Footer from '@/components/public/Footer';
 import RestaurantJsonLd from '@/components/public/RestaurantJsonLd';
+import IntroSplash from '@/components/public/IntroSplash';
 import { prisma } from '@/lib/prisma';
 
 export const revalidate = 60;
@@ -46,6 +47,7 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen bg-[#fbf8f1] text-[#102a1b]">
+      <IntroSplash logoUrl={restaurant?.logo} />
       <RestaurantJsonLd restaurant={restaurant} hours={hours} />
 
       <Header restaurant={restaurant} />
