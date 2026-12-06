@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Utensils, MapPin, Phone, Mail, ShieldLock } from 'lucide-react';
+import { MapPin, Phone, Mail, ShieldLock } from 'lucide-react';
 import InstagramIcon from '@/components/public/InstagramIcon';
 import WhatsAppIcon from '@/components/public/WhatsAppIcon';
 import { Restaurant, OpeningHour } from '@/types';
@@ -13,38 +13,52 @@ interface FooterProps {
 }
 
 export default function Footer({ restaurant, hours }: FooterProps) {
-  const name = restaurant?.name || 'Mashuup';
-  const tagline = restaurant?.tagline || 'Delicious Food & Great Moments.';
+  const name = restaurant?.name || 'Mashuup Cafe';
+  const tagline = restaurant?.tagline || 'Good Food. Good Vibes. Great Times.';
+  const logoUrl = restaurant?.logo || '/logo-circle.jpg';
   const address =
     restaurant?.address || 'Near Pola Ground, Poonam Chamber, Chhindwara, Madhya Pradesh';
-  const phone = restaurant?.phone || '9009310300';
+  const phone = restaurant?.phone || '8458885918';
   const email = restaurant?.email || 'mashupfoodcart@gmail.com';
   const instagram =
     restaurant?.instagramUrl ||
-    'https://www.instagram.com/mashuupcafe_?stkn=MTE1cGI5bzFxOHFlOA==';
+    'https://www.instagram.com/mashuupcafe_';
 
   return (
-    <footer className="bg-green-900 text-green-100 pt-16 pb-12">
+    <footer className="bg-[#0b351e] text-[#dcebe2] pt-16 pb-10 border-t border-[#e6c87a]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-          {/* Brand Info */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15">
+          {/* Brand Info with actual Mashuup Cafe Logo */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-green-900 font-bold">
-                <Utensils className="w-4 h-4" />
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="w-11 h-11 rounded-full overflow-hidden border border-[#e6c87a]/60 bg-white shrink-0 shadow-md">
+                <img
+                  src={logoUrl}
+                  alt={`${name} logo`}
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <span className="text-lg font-black text-white tracking-wider font-serif">{name}</span>
+              <div>
+                <span className="text-lg font-bold text-[#fbf8f1] tracking-tight font-serif block leading-none">
+                  {name}
+                </span>
+                <span className="text-[10px] uppercase tracking-widest text-[#e6c87a] font-semibold">
+                  100% Pure Veg
+                </span>
+              </div>
             </Link>
-            <p className="text-xs text-green-200 italic">&ldquo;{tagline}&rdquo;</p>
-            <p className="text-xs text-green-300/80 leading-relaxed font-light">
+            <p className="text-xs text-[#e6c87a] italic">&ldquo;{tagline}&rdquo;</p>
+            <p className="text-xs text-[#bdd4c7] leading-relaxed">
               Crafting delicious street food and sips with fresh, quality ingredients — served with warmth every day.
             </p>
           </div>
 
           {/* Quick Links */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-green-300">Quick Navigation</h4>
-            <ul className="space-y-2 text-xs text-green-200">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#e6c87a]">
+              Quick Navigation
+            </h4>
+            <ul className="space-y-2 text-xs text-[#dcebe2]">
               <li><Link href="/" className="hover:text-white transition">Home</Link></li>
               <li><Link href="/menu" className="hover:text-white transition">Our Menu</Link></li>
               <li><Link href="/about" className="hover:text-white transition">About Us</Link></li>
@@ -56,34 +70,41 @@ export default function Footer({ restaurant, hours }: FooterProps) {
 
           {/* Contact Details */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-green-300">Contact Us</h4>
-            <div className="space-y-2.5 text-xs text-green-200">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#e6c87a]">
+              Contact Us
+            </h4>
+            <div className="space-y-2.5 text-xs text-[#dcebe2]">
               <p className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#86efac] shrink-0 mt-0.5" />
                 <span>{address}</span>
               </p>
               <p className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-green-400 shrink-0" />
+                <Phone className="w-4 h-4 text-[#86efac] shrink-0" />
                 <a href={`tel:${phone}`} className="hover:text-white font-mono">+91 {phone}</a>
               </p>
               <p className="flex items-center gap-2">
-                <WhatsAppIcon className="w-4 h-4 text-green-400 shrink-0" />
+                <WhatsAppIcon className="w-4 h-4 text-[#86efac] shrink-0" />
                 <a
                   href={`https://wa.me/91${phone.replace(/[^0-9]/g, '')}`}
                   target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white text-green-300 font-medium"
+                  rel="noopener noreferrer"
+                  className="hover:text-white font-medium"
                 >
                   WhatsApp Us
                 </a>
               </p>
               <p className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-green-400 shrink-0" />
-                <a href={`mailto:${email}`} className="hover:text-white">{email}</a>
+                <Mail className="w-4 h-4 text-[#86efac] shrink-0" />
+                <a href={`mailto:${email}`} className="hover:text-white break-all">{email}</a>
               </p>
               <p className="flex items-center gap-2">
-                <InstagramIcon className="w-4 h-4 text-pink-400 shrink-0" />
-                <a href={instagram} target="_blank" rel="noreferrer" className="hover:text-pink-300 text-pink-300 font-medium">
+                <InstagramIcon className="w-4 h-4 text-pink-300 shrink-0" />
+                <a
+                  href={instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-pink-200 text-pink-200 font-medium"
+                >
                   @mashuupcafe_
                 </a>
               </p>
@@ -92,26 +113,28 @@ export default function Footer({ restaurant, hours }: FooterProps) {
 
           {/* Operating Hours */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-green-300">Hours of Operation</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-[#e6c87a]">
+              Hours of Operation
+            </h4>
             <div className="space-y-1.5 text-xs">
               {hours && hours.length > 0 ? (
                 hours.map((h) => (
-                  <div key={h.id} className="flex justify-between text-green-200">
+                  <div key={h.id} className="flex justify-between text-[#dcebe2]">
                     <span>{h.day}:</span>
-                    <span className="font-mono text-green-100">
+                    <span className="font-mono text-[#fbf8f1]">
                       {h.isClosed ? 'Closed' : `${h.openTime} - ${h.closeTime}`}
                     </span>
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-green-300">Open daily 11:00 AM - 11:00 PM</p>
+                <p className="text-xs text-[#dcebe2]">Open daily 11:00 AM - 11:00 PM</p>
               )}
             </div>
 
-            <div className="pt-3 border-t border-white/10">
+            <div className="pt-3 border-t border-white/15">
               <Link
                 href="/admin/login"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold text-green-200 bg-white/10 border border-white/20 hover:text-white hover:bg-white/20 transition"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#dcebe2] bg-white/10 border border-white/20 hover:text-white hover:bg-white/20 transition"
               >
                 <ShieldLock className="w-3.5 h-3.5" />
                 Owner Admin Portal
@@ -121,9 +144,9 @@ export default function Footer({ restaurant, hours }: FooterProps) {
         </div>
 
         {/* Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-green-400 gap-4">
-          <p>© {new Date().getFullYear()} {name}. All rights reserved. 🌿 100% Pure Veg</p>
-          <p className="text-green-500">Street Eats &amp; Sips · Chhindwara, MP</p>
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#a3c2b1] gap-4 text-center sm:text-left">
+          <p>© {new Date().getFullYear()} {name}. All rights reserved. · 100% Pure Veg</p>
+          <p>Street Eats &amp; Sips · Chhindwara, MP</p>
         </div>
       </div>
     </footer>
