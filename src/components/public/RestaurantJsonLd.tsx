@@ -1,23 +1,38 @@
 import React from 'react';
 import type { OpeningHour, Restaurant } from '@/types';
-import { SITE_URL } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo';
 
 interface RestaurantJsonLdProps {
   restaurant: Restaurant | null;
   hours: OpeningHour[];
 }
 
-function toAbsoluteUrl(url?: string | null): string | undefined {
+function toHttpsUrl(url?: string | null): string | undefined {
   if (!url) return undefined;
   const trimmed = url.trim();
   if (!trimmed) return undefined;
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed;
+
+  let candidate: string;
+  if (trimmed.startsWith('https://')) {
+    candidate = trimmed;
+  } else if (trimmed.startsWith('http://')) {
+    candidate = `https://${trimmed.slice('http://'.length)}`;
+  } else if (trimmed.startsWith('/')) {
+    candidate = `${SITE_URL}${trimmed}`;
+  } else {
+    return undefined;
   }
-  if (trimmed.startsWith('/')) {
-    return `${SITE_URL}${trimmed}`;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:') return undefined;
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      return undefined;
+    }
+    return parsed.toString();
+  } catch {
+    return undefined;
   }
-  return undefined;
 }
 
 function to24HourTime(value: string): string | undefined {
@@ -62,11 +77,15 @@ export default function RestaurantJsonLd({ restaurant, hours }: RestaurantJsonLd
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-  const logoUrl = toAbsoluteUrl(restaurant.logo);
-  const heroImageUrl = toAbsoluteUrl(restaurant.heroImage);
-  const restaurantImageUrl = toAbsoluteUrl(restaurant.restaurantImage);
-  const images = [heroImageUrl, restaurantImageUrl, logoUrl].filter(
-    (u): u is string => Boolean(u)
+  const primaryPhotoUrl = toHttpsUrl(restaurant.heroImage) || DEFAULT_OG_IMAGE.url;
+  const restaurantImageUrl = toHttpsUrl(restaurant.restaurantImage);
+  const logoUrl = toHttpsUrl(restaurant.logo);
+  const images = Array.from(
+    new Set(
+      [primaryPhotoUrl, restaurantImageUrl, logoUrl].filter(
+        (u): u is string => Boolean(u)
+      )
+    )
   );
   const telephone = formatPhone(restaurant.phone);
 

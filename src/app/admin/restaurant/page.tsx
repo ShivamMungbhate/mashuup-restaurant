@@ -165,10 +165,10 @@ export default function AdminRestaurantPage() {
               </div>
 
               <div>
-                <label className={labelClass}>Homepage Hero Image</label>
+                <label className={labelClass}>Primary Cafe Photo (Google)</label>
                 {formData.heroImage && (
                   <div className="relative h-44 rounded-2xl overflow-hidden border border-gray-200 mb-3">
-                    <img src={formData.heroImage} alt="Hero" className="w-full h-full object-cover" />
+                    <img src={formData.heroImage} alt="Primary Cafe Photo" className="w-full h-full object-cover" />
                   </div>
                 )}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -179,6 +179,9 @@ export default function AdminRestaurantPage() {
                     <ImagePicker onCropped={(file) => handleFileUpload(file, 'heroImage')} width={1600} height={900} disabled={uploadingHero} />
                   </label>
                 </div>
+                <p className="text-xs text-gray-400 mt-1.5">
+                  Used as the representative restaurant image in Google&apos;s structured data. This does not change the homepage hero.
+                </p>
               </div>
 
               <div>
