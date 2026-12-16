@@ -15,7 +15,7 @@ interface FooterProps {
 export default function Footer({ restaurant, hours }: FooterProps) {
   const name = restaurant?.name || 'Mashuup Cafe';
   const tagline = restaurant?.tagline || 'Good Food. Good Vibes. Great Times.';
-  const logoUrl = restaurant?.logo || '/logo-circle.jpg';
+  const logoUrl = restaurant?.logo || '/logo.png';
   const address =
     restaurant?.address || 'Near Pola Ground, Poonam Chamber, Chhindwara, Madhya Pradesh';
   const phone = restaurant?.phone || '8458885918';

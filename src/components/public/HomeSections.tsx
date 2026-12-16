@@ -193,7 +193,7 @@ export function ExperienceSection({ restaurant }: { restaurant: Restaurant | nul
   const photoUrl =
     restaurant?.restaurantImage ||
     'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80';
-  const logoUrl = restaurant?.logo || '/logo-circle.jpg';
+  const logoUrl = restaurant?.logo || '/logo.png';
 
   return (
     <section className="py-16 sm:py-24 bg-[#fbf8f1] overflow-hidden">

@@ -52,7 +52,7 @@ export default function IntroSplash({ logoUrl }: IntroSplashProps) {
     return null;
   }
 
-  const resolvedLogo = logoUrl?.trim() || '/logo-circle.jpg';
+  const resolvedLogo = logoUrl?.trim() || '/logo.png';
 
   return (
     <div
